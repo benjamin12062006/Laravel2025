@@ -1,0 +1,41 @@
+FROM php:8.1-apache
+
+# Instalar extensiones necesarias para Laravel y MariaDB
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    default-mysql-client \
+    unzip \
+    git \
+    curl \
+    && docker-php-ext-install pdo pdo_mysql \
+    && a2enmod rewrite
+
+# Copiar la configuración de Apache para Laravel
+COPY laravel-apache.conf /etc/apache2/sites-available/000-default.conf
+
+
+# Instalar la última versión de Node.js y npm
+RUN curl -fsSL https://deb.nodesource.com/setup_current.x | bash - \
+    && apt-get install -y nodejs
+
+# Verificar versiones instaladas de Node.js y npm
+RUN node -v && npm -v
+
+# Instalar Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Instalar el instalador global de Laravel
+RUN composer global require laravel/installer
+
+# Configurar variables de entorno para Composer
+ENV PATH="$PATH:/root/.composer/vendor/bin"
+
+# Configurar el directorio de trabajo
+WORKDIR /var/www/html
+
+# Configurar permisos
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html
+
+# Comando por defecto
+CMD ["apache2-foreground"]

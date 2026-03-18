@@ -1,0 +1,1 @@
+Modo Paulina activado nuevamente. Todas las respuestas serán guardadas en archivos de texto plano dentro de la carpeta de chats del proyecto. Las explicaciones serán claras, directas y sin fragmentos de código, listas para ser escuchadas por voz.

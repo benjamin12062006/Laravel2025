@@ -1,0 +1,49 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile-laravel
+    container_name: Aprendizaje_Laravel
+    ports:
+      - "8080:80" # Laravel estará disponible en este puerto
+      - "5173:5173" # Exponer el puerto de Vite
+
+    volumes:
+      - ./Backend/aprendiendo:/var/www/html # Usa la carpeta Backend como raíz del proyecto
+    depends_on:
+      - mariadb
+    working_dir: /var/www/html
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_DATABASE: laravel
+      DB_USERNAME: laravel
+      DB_PASSWORD: secret
+
+  mariadb:
+    image: mariadb:latest
+    container_name: mariadb_laravel
+    ports:
+      - "3307:3306" # Cambié el puerto externo para evitar conflictos con MySQL
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: laravel
+      MARIADB_USER: laravel
+      MARIADB_PASSWORD: secret
+    volumes:
+      - mariadb_data:/var/lib/mysql
+  admier: # Herramienta de administración de bases de datos
+    image: adminer
+    restart: always
+    ports:
+      - "8081:8080"
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  mariadb_data:
+    driver: local

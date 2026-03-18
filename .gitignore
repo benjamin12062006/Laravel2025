@@ -1,0 +1,9 @@
+**/.DS_Store
+.ruby-lsp/
+**/.idea/
+**/.vscode/
+**/node_modules/
+**/vendor/
+**/.env
+**/.env.backup
+**/.env.production
